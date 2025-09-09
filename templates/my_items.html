@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<h2>My Items</h2>
+<ul class="auction-list">
+  {% for item in items %}
+    <li>
+      <h3>{{ item[1] }}</h3>
+      <p>Starting Price: ₹{{ item[2] }}</p>
+      <p>Status: {% if item[3] == 1 %}Active{% else %}Closed{% endif %}</p>
+    </li>
+  {% else %}
+    <p>You have not listed any items yet</p>
+  {% endfor %}
+</ul>
+{% endblock %}

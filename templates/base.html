@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Campus Auction{% endblock %}</title>
+
+<style>
+/* General Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Arial', sans-serif;
+}
+
+/* Body */
+body {
+    background-color: #121212;
+    color: #f0f0f0;
+    line-height: 1.6;
+}
+
+/* Nav Bar */
+nav {
+    background-color: #1f1f1f;
+    padding: 20px;
+    text-align: center;
+    border-bottom: 2px solid #333;
+}
+
+nav h1 {
+    font-size: 30px;
+    margin-bottom: 5px;
+    color: #4caf50;
+}
+
+nav p {
+    font-size: 16px;
+    margin-bottom: 15px;
+    color: #ccc;
+}
+
+nav a {
+    color: #f0f0f0;
+    text-decoration: none;
+    margin: 0 15px;
+    padding: 8px 15px;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    background-color: #4caf50;
+    color: #fff;
+}
+
+/* Main container */
+main {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+    background-color: #1a1a1a;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    text-align: center;
+}
+
+/* Flash messages */
+.flash {
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+}
+
+.flash.success {
+    background-color: #4caf50;
+    color: #fff;
+}
+
+.flash.danger {
+    background-color: #f44336;
+    color: #fff;
+}
+
+.flash.info {
+    background-color: #2196f3;
+    color: #fff;
+}
+
+/* Titles and headings */
+h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+    color: #4caf50;
+}
+
+h3 {
+    font-size: 22px;
+    margin-top: 20px;
+    margin-bottom: 15px;
+    color: #4caf50;
+}
+
+/* Project description */
+p.description {
+    font-size: 18px;
+    margin: 15px 0;
+    line-height: 1.6;
+    color: #ccc;
+}
+
+/* Links */
+a {
+    color: #4caf50;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+</style>
+
+</head>
+<body>
+<nav>
+    <a href="{{ url_for('index') }}">Home</a>
+    {% if user %}
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}">Register</a>
+    {% endif %}
+</nav>
+
+
+<main>
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<div class="flash {{ category }}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+{% block content %}
+<!-- Homepage content: description -->
+<h2>Welcome to Campus Auction</h2>
+<p class="description">
+The Campus Auction System is a web-based platform designed for students to buy and sell products through auctions. Users can register, log in, and participate by placing bids on items listed by other users.<br>
+</p>
+<h3>Key Features:</h3>
+<ul class="features" style="text-align:left; display:inline-block; margin-top:20px;">
+    <li>User Registration and Login: Secure login system with password hashing.</li>
+    <li>Dashboard: View all auction items, with active auctions displayed at the top.</li>
+    <li>Item Listing: Users can add items for auction, specifying starting price and optional end time.</li>
+
+</ul>
+{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

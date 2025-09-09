@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<h2>Add Item to Auction</h2>
+<form method="post">
+  <label>Title:</label>
+  <input type="text" name="title" required>
+  <label>Description:</label>
+  <textarea name="description"></textarea>
+  <label>Starting Price:</label>
+  <input type="number" name="starting_price" step="0.01" required>
+  <label>Auction End Time (optional):</label>
+  <input type="file" name="image" accept="image/*">
+  <input type="datetime-local" name="end_time">
+  <button type="submit">Add Item</button>
+</form>
+{% endblock %}

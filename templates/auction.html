@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<div class="container">
+    <h2 class="title">Auction: {{ item.title }}</h2>
+    <p>{{ item.description }}</p>
+    <p>Seller: <strong>{{ item.seller_name }}</strong></p>
+    <p>Starting Price: ${{ "%.2f"|format(item.starting_price) }}</p>
+    {% if item.end_time %}
+        <p>Ends at: {{ item.end_time }}</p>
+    {% endif %}
+    <p>Status: {% if item.is_active %}Active{% else %}Closed{% endif %}</p>
+
+    {% if item.is_active %}
+    <div class="bid-section">
+        <form id="bid-form">
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            <input type="number" name="amount" step="0.01" placeholder="Enter your bid" required>
+            <button type="submit">Place Bid</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <h3>Bids</h3>
+    <table class="bids-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Amount</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody id="bids-list">
+            {% for bid in bids %}
+            <tr>
+                <td>{{ bid[2] }}</td>
+                <td>${{ "%.2f"|format(bid[0]) }}</td>
+                <td>{{ bid[1] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+    const bidForm = document.getElementById("bid-form");
+    if (!bidForm) return;
+
+    bidForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const item_id = bidForm.querySelector("input[name='item_id']").value;
+        const amount = bidForm.querySelector("input[name='amount']").value;
+
+        if (!amount || parseFloat(amount) <= 0) {
+            alert("Enter a valid bid greater than 0.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("item_id", item_id);
+        formData.append("amount", amount);
+
+        try {
+            const response = await fetch("/place_bid", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                alert(data.message);
+
+                // Add new bid to table
+                const bidsList = document.getElementById("bids-list");
+                const newRow = document.createElement("tr");
+                newRow.innerHTML = `
+                    <td>${data.bid.user_name}</td>
+                    <td>$${data.bid.amount}</td>
+                    <td>${data.bid.time}</td>
+                `;
+                bidsList.prepend(newRow);  // newest on top
+                bidForm.reset();
+            } else {
+                alert(data.message);
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Error placing bid.");
+        }
+    });
+});
+
+
+</script>
+
+<style>
+.container {
+    background-color: #1a1a1a;
+    color: #f0f0f0;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 800px;
+    margin: 20px auto;
+}
+.title {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+.bid-section {
+    margin: 20px 0;
+}
+.bid-section input[type="number"] {
+    padding: 8px;
+    width: 150px;
+    border-radius: 5px;
+    border: none;
+    margin-right: 10px;
+}
+.bid-section button {
+    padding: 8px 15px;
+    background-color: #4caf50;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+}
+.bid-section button:hover {
+    background-color: #45a049;
+}
+.bids-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+.bids-table th, .bids-table td {
+    border: 1px solid #333;
+    padding: 10px;
+    text-align: left;
+}
+.bids-table th {
+    background-color: #333;
+}
+.bids-table tr:nth-child(even) {
+    background-color: #2a2a2a;
+}
+</style>
+{% endblock %}

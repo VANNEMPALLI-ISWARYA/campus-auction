@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Welcome, {{ user['name'] }}</h2>
+<a href="{{ url_for('add_item') }}" class="btn">Add New Item</a>
+
+<h3>All Auctions</h3>
+<table>
+    <thead>
+        <tr>
+          
+            <th>Title</th>
+            <th>Starting Price</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr class="{{ 'active' if item['is_active'] else 'inactive' }}">
+            <td>{{ item['title'] }}</td>
+            <td>${{ "%.2f"|format(item['starting_price']) }}</td>
+            <td>{{ 'Active' if item['is_active'] else 'Closed' }}</td>
+            <td>
+                <a href="{{ url_for('auction', item_id=item['id']) }}" class="btn">View</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<style>
+table img {
+    display: block;
+    margin: 0 auto;
+}
+.active {
+    background-color: #1e2d1e;
+}
+.inactive {
+    background-color: #2a1e1e;
+    color: #bbb;
+}
+.btn {
+    padding: 8px 15px;
+    background-color: #4caf50;
+    color: #fff;
+    border-radius: 5px;
+    text-decoration: none;
+}
+.btn:hover {
+    background-color: #45a049;
+}
+</style>
+{% endblock %}

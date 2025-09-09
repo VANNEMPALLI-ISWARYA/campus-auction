@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Campus Auction{% endblock %}
+{% block content %}
+<div class="home">
+    <h1>Welcome to Campus Auction</h1>
+    <p>Sell and buy products within your campus!</p>
+    <a href="{{ url_for('register') }}" class="btn">Register</a>
+    <a href="{{ url_for('login') }}" class="btn">Login</a>
+</div>
+{% endblock %}
